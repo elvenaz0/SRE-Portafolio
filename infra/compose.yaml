@@ -15,4 +15,3 @@ services:
 networks:
   sre-network:
     name: red-global-sre
-    external: true
