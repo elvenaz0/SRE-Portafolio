@@ -1,0 +1,18 @@
+services:
+  floci:
+    image: floci/floci:latest
+    container_name: aws-floci-emulator
+    ports:
+      - "4566:4566"
+    environment:
+      - DEFAULT_REGION=us-east-1
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - sre-network
+
+networks:
+  sre-network:
+    name: red-global-sre
+    external: true

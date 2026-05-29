@@ -1,0 +1,38 @@
+services:
+  portfolio-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mi-portafolio:v2-local
+    container_name: sre-portfolio-node
+    ports:
+      - "8080:8080"
+    networks:
+      - sre-network
+    # Aislamiento SRE: Limitar recursos para simular cuotas de Kubernetes
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 128M
+        reservations:
+          cpus: '0.10'
+          memory: 64M
+    # Seguridad: Evitar que el contenedor escale privilegios o gane nuevas capacidades
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Asegurar que el sistema de archivos principal sea de solo lectura (inmutabilidad forzada)
+    read_only: true
+    # Nginx necesita escribir en estas rutas específicas para funcionar sin root
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+
+networks:
+  sre-network:
+    name: red-global-sre	
+    driver: bridge
+    internal: false # Cambiar a true si el contenedor no debe tener acceso a internet externo
